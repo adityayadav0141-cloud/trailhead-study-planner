@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trailhead · Study planner</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="planner.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<header><nav><svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#146653"/><path d="M6 25L15 10L19 17L22 13L30 25H16L21 21" stroke="white" stroke-width="2.4" fill="none" stroke-linejoin="round"/></svg>Trailhead <span>Study planner</span><small id="storage" role="status">Saved locally</small></nav></header>
+<main>
+<section class="hero">
+<div class="eyebrow">Session builder</div>
+<h1>Plan your study session</h1>
+<p>Choose your time. We’ll fit in as much practice as possible.</p>
+<form id="build" novalidate>
+<label class="time"><input id="budget" type="text" inputmode="numeric" aria-label="Session minutes"> min</label>
+<button>Build session <span aria-hidden="true">→</span></button>
+</form>
+<div class="error" id="budgetError" role="alert"></div>
+</section>
+<div class="columns">
+<section class="card">
+<h2>Topic bank <b id="count"></b></h2>
+<form id="add" novalidate>
+<input id="title" aria-label="Topic name" placeholder="What do you want to study?" autocomplete="off">
+<input id="duration" type="text" inputmode="numeric" aria-label="Topic minutes" placeholder="Min">
+<button aria-label="Add topic">+ Add</button>
+</form>
+<div class="error" id="taskError" role="alert"></div>
+<div id="bank"></div>
+</section>
+<section class="card">
+<h2>Your session</h2>
+<div id="summary" aria-live="polite"></div>
+<div id="session"></div>
+<div id="hint" role="status"></div>
+</section>
+</div>
+<footer>Trailhead &nbsp; / &nbsp; Offline study planner <button id="clear">Clear finished topics</button></footer>
+</main>
+</body></html>

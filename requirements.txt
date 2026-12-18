@@ -1,0 +1,1 @@
+# No dependencies. App and tests use browser APIs only.
