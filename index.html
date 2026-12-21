@@ -3,42 +3,205 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0d0e16">
 <title>Trailhead · Study planner</title>
+<link rel="icon" href="mark.svg">
+<link rel="preload" href="dm-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <script defer src="planner.js"></script>
+<script defer src="icons.js"></script>
+<script defer src="sound.js"></script>
 <script defer src="app.js"></script>
 </head>
 <body>
-<header><nav><svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#146653"/><path d="M6 25L15 10L19 17L22 13L30 25H16L21 21" stroke="white" stroke-width="2.4" fill="none" stroke-linejoin="round"/></svg>Trailhead <span>Study planner</span><small id="storage" role="status">Saved locally</small></nav></header>
-<main>
-<section class="hero">
-<div class="eyebrow">Session builder</div>
-<h1>Plan your study session</h1>
-<p>Choose your time. We’ll fit in as much practice as possible.</p>
-<form id="build" novalidate>
-<label class="time"><input id="budget" type="text" inputmode="numeric" aria-label="Session minutes"> min</label>
-<button>Build session <span aria-hidden="true">→</span></button>
-</form>
-<div class="error" id="budgetError" role="alert"></div>
-</section>
-<div class="columns">
-<section class="card">
-<h2>Topic bank <b id="count"></b></h2>
-<form id="add" novalidate>
-<input id="title" aria-label="Topic name" placeholder="What do you want to study?" autocomplete="off">
-<input id="duration" type="text" inputmode="numeric" aria-label="Topic minutes" placeholder="Min">
-<button aria-label="Add topic">+ Add</button>
-</form>
-<div class="error" id="taskError" role="alert"></div>
-<div id="bank"></div>
-</section>
-<section class="card">
-<h2>Your session</h2>
-<div id="summary" aria-live="polite"></div>
-<div id="session"></div>
-<div id="hint" role="status"></div>
-</section>
-</div>
-<footer>Trailhead &nbsp; / &nbsp; Offline study planner <button id="clear">Clear finished topics</button></footer>
+<header><div class="wrap top">
+  <a class="brand" href="#planner"><img src="mark.svg" width="39" alt="">Trailhead</a>
+  <nav aria-label="Workspace">
+    <a href="#planner"><i data-icon="grid"></i>Planner</a>
+    <a href="#focus"><i data-icon="timer"></i>Focus<span id="liveDot" hidden></span></a>
+    <a href="#insights"><i data-icon="bars"></i>Insights</a>
+  </nav>
+  <div class="tools">
+    <button id="streak" title="Study streak · Open insights"><i data-icon="flame"></i><span></span></button>
+    <button class="icon-btn" data-open="settings" aria-label="Settings"><i data-icon="settings"></i></button>
+    <button class="avatar" data-open="settings" aria-label="Personalize your profile"></button>
+  </div>
+</div></header>
+<main class="wrap">
+  <div id="warning" role="alert" hidden></div>
+  <section id="planner">
+    <div class="hero scene">
+      <div class="sky" aria-hidden="true"></div>
+      <div class="welcome">
+        <div class="date"><i data-icon="calendar"></i><span id="date"></span></div>
+        <h1 id="greeting">Ready to focus?</h1>
+        <p id="message"></p>
+        <div class="line">
+          <button id="start" class="primary"><i data-icon="play"></i><span>Start focus</span></button>
+          <button class="glass sounds" data-open="soundboard"><i data-icon="headphones"></i><span>Soundscapes</span></button>
+        </div>
+      </div>
+    </div>
+    <div class="columns">
+      <section class="panel bank">
+        <div class="heading">
+          <h2>Topic bank <span id="count"></span></h2>
+          <button class="tint" id="add"><i data-icon="plus"></i>Add topic</button>
+        </div>
+        <div class="toolbar">
+          <div class="tabs" id="filters" role="group" aria-label="Topic status">
+            <button aria-pressed="true">All</button><button aria-pressed="false">To do</button><button aria-pressed="false">Done</button>
+          </div>
+          <input id="query" type="search" placeholder="Search topics" aria-label="Search topics" maxlength="60" hidden>
+          <button class="icon-btn" aria-label="Search topics" id="search"><i data-icon="search"></i></button>
+          <button class="icon-btn" id="sort" aria-label="Sort topics"><i data-icon="sort"></i></button>
+        </div>
+        <div id="bank"></div>
+        <button class="link" id="clear" hidden>Clear finished topics</button>
+      </section>
+      <section class="panel plan">
+        <div class="heading">
+          <h2>Session plan</h2>
+          <button class="outlined" data-open="builder" aria-label="Change time and plan"><i data-icon="clock"></i><span id="budget"></span><i data-icon="down"></i></button>
+        </div>
+        <div class="row-between summary"><span id="planned"></span><span id="fit"></span></div>
+        <div class="segments" id="segments"></div>
+        <div id="queue"></div>
+        <div id="completion" hidden><span></span><progress aria-label="Topics finished"></progress></div>
+        <div class="build-row">
+          <button class="primary" id="build" data-open="builder"><i data-icon="spark"></i>Build session</button>
+          <button class="outlined" aria-label="Reorder or remove topics" id="reorder"><i data-icon="list"></i></button>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <section id="focus" hidden>
+    <div class="scene studio">
+      <div class="sky" aria-hidden="true"></div>
+      <div class="row-between">
+        <a href="#planner" class="glass"><i data-icon="left"></i>Planner</a>
+        <button class="glass sounds" data-open="soundboard"><i data-icon="headphones"></i><span>Soundscapes</span></button>
+      </div>
+      <div class="clock-face">
+        <div class="eyebrow" id="phase"></div>
+        <h1 id="current"></h1>
+        <div id="time" role="timer"></div>
+        <progress id="progress" aria-label="Elapsed time"></progress>
+        <div class="line">
+          <button class="glass" id="reset" aria-label="Reset timer"><i data-icon="repeat"></i></button>
+          <button class="primary" id="toggle"></button>
+          <button class="glass" id="finish" aria-label="Finish topic early"><i data-icon="check"></i></button>
+        </div>
+        <button id="break" class="link"><i data-icon="coffee"></i>Take a 5 min break</button>
+        <button id="stop" class="link">Discard timer</button>
+      </div>
+    </div>
+    <section class="panel">
+      <div class="heading"><h2>Session queue</h2><span id="queueCount"></span></div>
+      <div id="focusQueue"></div>
+    </section>
+  </section>
+
+  <section id="insights" hidden>
+    <div class="heading"><h1>Insights</h1><button class="outlined" data-open="settings"><i data-icon="target"></i>Edit goal</button></div>
+    <div class="metrics" id="metrics"></div>
+    <div class="columns">
+      <section class="panel">
+        <div class="heading"><h2>Focus time</h2><span>Last 7 days</span></div>
+        <div id="week"></div>
+      </section>
+      <section class="panel">
+        <div class="heading"><h2>Study log</h2><i data-icon="history"></i></div>
+        <div id="history"></div>
+      </section>
+    </div>
+    <p class="note">Insights count time recorded when you finish a timed topic. Breaks and manual checkmarks are excluded.</p>
+  </section>
+  <footer><span id="storage"><i data-icon="saved"></i>Saved on this device</span><button class="link" data-open="help"><i data-icon="help"></i>How it works</button></footer>
 </main>
+
+<dialog id="editor" aria-labelledby="editTitle">
+  <form id="editForm" novalidate>
+    <h2 id="editTitle">Add topic</h2>
+    <label>Topic name<input id="title" placeholder="e.g. Dynamic programming" autofocus autocomplete="off"></label>
+    <div class="fields">
+      <label>Minutes<input id="duration" inputmode="numeric" placeholder="1–240"></label>
+      <label>Priority<select id="priority"><option>Low</option><option>Medium</option><option>High</option></select></label>
+    </div>
+    <fieldset><legend>Topic icon</legend><div id="icons"></div></fieldset>
+    <p role="alert" class="error"></p>
+    <button class="primary" id="saveTopic">Add topic</button>
+  </form>
+</dialog>
+<dialog id="builder" aria-labelledby="buildTitle">
+  <form id="buildForm" novalidate>
+    <h2 id="buildTitle">Build session</h2>
+    <label>Available minutes<input id="minutes" inputmode="numeric" autofocus></label>
+    <div class="choices" id="presets"><button type="button">15</button><button type="button">30</button><button type="button">45</button><button type="button">60</button><button type="button">90</button><button type="button">120</button></div>
+    <label>Strategy<select id="strategy"><option>Best fit</option><option>Priority first</option><option>Most topics</option></select></label>
+    <p class="note" id="why"></p>
+    <div class="preview" id="preview" aria-live="polite"></div>
+    <button type="button" class="link" id="explore"><i data-icon="code"></i>Explore the algorithm</button>
+    <p role="alert" class="error"></p>
+    <button class="primary" id="apply"><i data-icon="spark"></i>Use this plan</button>
+  </form>
+</dialog>
+<dialog id="lab" aria-labelledby="labTitle">
+  <h2 id="labTitle">Inside the planner</h2>
+  <p>Each square represents a minute total. Step through your topics to see which totals become possible.</p>
+  <div class="lab-step">
+    <button id="prevStep" class="outlined" aria-label="Previous step"><i data-icon="left"></i></button>
+    <strong id="step"></strong>
+    <button id="nextStep" class="outlined" aria-label="Next step"><i data-icon="left"></i></button>
+  </div>
+  <div id="cells" aria-label="Minute totals"></div>
+  <div class="legend"><span>Reachable</span><span>Best plan</span><span>Unreachable</span></div>
+  <p id="explain" aria-live="polite"></p>
+  <button class="primary" data-close>Back to plan</button>
+</dialog>
+<dialog id="arrange" aria-labelledby="arrangeTitle">
+  <h2 id="arrangeTitle">Edit session</h2>
+  <p>Remove or reorder topics without changing your topic bank.</p>
+  <div id="order"></div>
+  <button class="primary" data-close>Done</button>
+</dialog>
+<dialog id="soundboard" aria-labelledby="soundTitle">
+  <h2 id="soundTitle">Soundscapes</h2>
+  <p>Mix your own background sounds. Use headphones for a quieter study space.</p>
+  <div id="mix"></div>
+  <button class="outlined" id="mute"><i data-icon="mute"></i>Turn all off</button>
+  <p class="error" role="alert"></p>
+</dialog>
+<dialog id="settings" aria-labelledby="settingsTitle">
+  <form id="preferences" novalidate>
+    <h2 id="settingsTitle">Settings</h2>
+    <label>First name (optional)<input id="name" maxlength="20" placeholder="Personalize your greeting"></label>
+    <label>Daily focus goal in minutes<input id="goal" inputmode="numeric"></label>
+    <label class="switch">Timer chime<input type="checkbox" id="chime"></label>
+    <label class="switch">Animated scenery &amp; celebrations<input type="checkbox" id="motion"></label>
+    <p class="error" role="alert"></p>
+    <button class="primary">Save settings</button>
+  </form>
+  <hr>
+  <h3>Local backup</h3>
+  <p>Move topics, settings and history between devices with a JSON file. Save changes before exporting.</p>
+  <div class="fields"><button id="export" class="outlined"><i data-icon="download"></i>Export</button><button id="import" class="outlined"><i data-icon="upload"></i>Import</button></div>
+  <input id="file" type="file" accept=".json,application/json" hidden>
+  <p id="fileError" class="error" role="alert"></p>
+</dialog>
+<dialog id="help" aria-labelledby="helpTitle">
+  <h2 id="helpTitle">How it works</h2>
+  <h3>1 · Fill your topic bank</h3><p>Add a topic, its estimated minutes and a priority. Use the three dots to edit it or add it directly to your session.</p>
+  <h3>2 · Build a session</h3><p>Choose a time limit and a strategy. Trailhead fits whole unfinished topics into your budget. Preview the result, then use the plan or try another strategy.</p>
+  <h3>3 · Focus</h3><p>Start a topic, mix ambient sounds and take breaks between topics. Press Space in Focus to pause or resume when no control is selected. The timer keeps running across tabs and reloads.</p>
+  <h3>4 · See your progress</h3><p>Finish timed topics to log actual focus time. Study on consecutive days to build a streak. Back up this browser’s data in Settings.</p>
+  <button class="primary" data-close>Got it</button>
+</dialog>
+<dialog id="confirm" aria-labelledby="confirmTitle">
+  <h2 id="confirmTitle"></h2><p id="detail"></p>
+  <div class="fields"><button class="outlined" data-close autofocus>Cancel</button><button id="yes" class="primary"></button></div>
+</dialog>
+<div id="menu" role="group" hidden></div>
+<div id="toast" role="status" hidden></div>
 </body></html>
